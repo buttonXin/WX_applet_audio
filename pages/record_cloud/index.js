@@ -6,6 +6,16 @@ const { hasConsent, openAgreement } = require('../../utils/voiceConsent');
 // 微信 RecorderManager 单次录音时长上限为 600000ms(10分钟)，超出会导致录音失败
 const MAX_DURATION = 10 * 60 * 1000;
 
+// 录音临时文件重启后会失效，统一复制到 USER_DATA_PATH 持久保存
+const fs = wx.getFileSystemManager();
+const REC_DIR = wx.env.USER_DATA_PATH;
+const REC_PREFIX = `${REC_DIR}/rec_`;
+const REC_FILE_RE = /^rec_\d+\.mp3$/i;
+
+function isPersistentPath(path) {
+  return typeof path === 'string' && path.indexOf(REC_PREFIX) === 0;
+}
+
 const recOptions = {
   duration: MAX_DURATION, // 录音最大时长
   sampleRate: 16000,
@@ -64,6 +74,9 @@ Page({
     const last = wx.getStorageSync('lastRecord');
     if (last) this.setData({ lastRecord: this.withStartText(last) });
 
+    // 清理崩溃/异常退出留下的、没有被引用的录音文件
+    this.cleanupOrphanRecords();
+
     // 监听器保存引用,卸载时精确移除,避免页面重建后监听器叠加
     this._onRecStop = res => {
       // 清除所有定时器
@@ -78,22 +91,29 @@ Page({
 
       const prev = this.data.lastRecord;
       const startedAt = this.data.startAt || Date.now();
-      const lastRecord = this.withStartText({
+      const record = this.withStartText({
         id: Date.now(),
         name: prev?.name || '新录音',
         duration: Math.round(this.data.durationMs / 1000),
         path: res.tempFilePath,
         startedAt
       });
-      wx.setStorageSync('lastRecord', lastRecord);
+
+      // 先把录音状态收起来,避免异步复制期间状态错乱
       this.setData({
         recording: false,
         durationText: fmt(0),
         durationMs: 0,
         timer: null,
         autoStopTimer: null,
-        lastRecord,
         startAt: null
+      });
+
+      // 复制到持久目录后再写入 lastRecord
+      this.persistRecording(record, saved => {
+        wx.setStorageSync('lastRecord', saved);
+        this.setData({ lastRecord: saved });
+        this.cleanupPrevRecord(prev);
       });
     };
 
@@ -135,6 +155,54 @@ Page({
   withStartText(rec) {
     const startedAtText = rec.startedAtText || (rec.startedAt ? fmtStart(rec.startedAt) : '--');
     return { ...rec, startedAtText };
+  },
+
+  // 把临时录音复制到 USER_DATA_PATH,重启后仍可播放
+  persistRecording(record, done) {
+    if (!record || !record.path || isPersistentPath(record.path)) {
+      done(record);
+      return;
+    }
+    const destPath = `${REC_PREFIX}${record.id}.mp3`;
+    fs.copyFile({
+      srcPath: record.path,
+      destPath,
+      success: () => done({ ...record, path: destPath }),
+      fail: err => {
+        console.error('录音持久化失败', err);
+        // 复制失败时退回临时文件,本次启动内仍可播放
+        done(record);
+      }
+    });
+  },
+
+  // 新录音替换上一次时,删除不再被收藏引用的旧文件
+  cleanupPrevRecord(prev) {
+    if (!prev || !isPersistentPath(prev.path)) return;
+    const favs = wx.getStorageSync('favList') || [];
+    if (favs.some(item => String(item.id) === String(prev.id))) return;
+    fs.unlink({ filePath: prev.path, fail: () => {} });
+  },
+
+  // 清理崩溃/异常退出留下的、没有被收藏或上次录音引用的文件
+  cleanupOrphanRecords() {
+    const favs = wx.getStorageSync('favList') || [];
+    const last = wx.getStorageSync('lastRecord');
+    const keep = {};
+    favs.forEach(item => { if (item && item.path) keep[item.path] = true; });
+    if (last && last.path) keep[last.path] = true;
+
+    fs.readdir({
+      dirPath: REC_DIR,
+      success: res => {
+        (res.files || []).forEach(name => {
+          if (!REC_FILE_RE.test(name)) return;
+          const path = `${REC_DIR}/${name}`;
+          if (!keep[path]) fs.unlink({ filePath: path, fail: () => {} });
+        });
+      },
+      fail: () => {}
+    });
   },
 
   startTimer() {
@@ -286,24 +354,36 @@ Page({
   onSave() {
     const last = this.data.lastRecord;
     if (!last) return wx.showToast({ title: '先录一段音', icon: 'none' });
+    // 防止连点导致同一文件被复制两次
+    if (this._savingFav) return;
+    this._savingFav = true;
 
-    const favs = wx.getStorageSync('favList') || [];
+    // 兜底:旧数据或复制失败时,收藏前再尝试持久化一次
+    this.persistRecording(last, saved => {
+      this._savingFav = false;
+      if (saved.path !== last.path) {
+        wx.setStorageSync('lastRecord', saved);
+        this.setData({ lastRecord: saved });
+      }
 
-    // 1. 查找同 id 的旧记录
-    const oldItemIndex = favs.findIndex(item => item.id === last.id);
+      const favs = wx.getStorageSync('favList') || [];
 
-    // 2. 分场景处理
-    if (oldItemIndex === -1) {
-      // 未收藏过 → 直接添加
-      favs.unshift({ ...last, id: last.id });
-      wx.setStorageSync('favList', favs);
-      wx.showToast({ title: '已收藏', icon: 'success' });
-    } else {
-      // 已收藏过 → 用最新录音覆盖名称等信息
-      favs.splice(oldItemIndex, 1);
-      favs.unshift({ ...last, id: last.id });
-      wx.setStorageSync('favList', favs);
-      wx.showToast({ title: '已更新收藏', icon: 'success' });
-    }
+      // 1. 查找同 id 的旧记录
+      const oldItemIndex = favs.findIndex(item => String(item.id) === String(saved.id));
+
+      // 2. 分场景处理
+      if (oldItemIndex === -1) {
+        // 未收藏过 → 直接添加
+        favs.unshift({ ...saved, id: saved.id });
+        wx.setStorageSync('favList', favs);
+        wx.showToast({ title: '已收藏', icon: 'success' });
+      } else {
+        // 已收藏过 → 用最新录音覆盖名称等信息
+        favs.splice(oldItemIndex, 1);
+        favs.unshift({ ...saved, id: saved.id });
+        wx.setStorageSync('favList', favs);
+        wx.showToast({ title: '已更新收藏', icon: 'success' });
+      }
+    });
   }
 });

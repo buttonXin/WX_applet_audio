@@ -1,4 +1,6 @@
 const player = wx.createInnerAudioContext();
+const fs = wx.getFileSystemManager();
+const REC_PREFIX = `${wx.env.USER_DATA_PATH}/rec_`;
 
 Page({
   data: {
@@ -55,17 +57,27 @@ Page({
 
   onRemove(e) {
     const id = e.currentTarget.dataset.id;
+    const item = this.findById(id);
     wx.showModal({
       title: '删除收藏',
       content: '确定删除吗？',
       success: res => {
         if (res.confirm) {
-          const list = this.data.list.filter(i => i.id !== id);
+          const list = this.data.list.filter(i => String(i.id) !== String(id));
           wx.setStorageSync('favList', list);
           this.setData({ list });
           player.stop();
+          this.removeFileIfUnused(item);
         }
       }
     });
+  },
+
+  // 删除收藏时清理持久化文件;仍被「上次录音」引用则保留
+  removeFileIfUnused(item) {
+    if (!item || !item.path || item.path.indexOf(REC_PREFIX) !== 0) return;
+    const last = wx.getStorageSync('lastRecord');
+    if (last && String(last.id) === String(item.id)) return;
+    fs.unlink({ filePath: item.path, fail: () => {} });
   }
 });

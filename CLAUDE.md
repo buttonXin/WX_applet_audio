@@ -1,6 +1,6 @@
 # oldhigh_audio — 微信小程序「复读机」
 
-面向老人的语音复读小程序。**纯前端：无后端、无云开发、录音只存在本地临时目录**。
+面向老人的语音复读小程序。**纯前端：无后端、无云开发、录音只保存在本机 USER_DATA_PATH**。
 主要使用场景：录一段音 → 收藏 → 反复听 / 变速 / A-B 循环；以及「跟读」——说完一句自动回放自己的声音。
 
 AppID `wxd124940fbee66d6f`，基础库 `3.12.0`，三个 tab：录音 / 跟读 / 全屏文字。
@@ -19,6 +19,15 @@ AppID `wxd124940fbee66d6f`，基础库 `3.12.0`，三个 tab：录音 / 跟读 /
 | `assets/` | tabBar 图标：`xxx.png` 灰绿 `#8CA09B`，`xxx_on.png` 亮绿 `#1ABC8C`，128×128、<40KB |
 | `cloudfunctions/` | **历史残留，页面未调用 `wx.cloud`**，改动无需关心 |
 | `utils/util.js` | 只有一个 `formatTime` |
+
+## 录音文件持久化（`pages/record_cloud/`）
+
+`RecorderManager` 返回的 `tempFilePath` 跨启动会失效，所以：
+
+- 停止录音后 `copyFile` 到 `USER_DATA_PATH/rec_<id>.mp3`，`lastRecord` / `favList` 只存持久路径
+- 收藏时若路径仍是临时文件（旧数据/复制失败），再兜底复制一次
+- 清理规则：换新录音时删不被收藏引用的旧文件；删除收藏时若没被 `lastRecord` 引用则删文件；页面启动时清理孤儿 `rec_*.mp3`
+- 不要删这段清理逻辑，否则本地存储会持续增长（10 分钟录音约 7MB）
 
 ## 跟读页（`pages/live/`）架构
 
