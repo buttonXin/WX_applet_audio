@@ -1,4 +1,6 @@
 
+const { getLandscapeSize, drawTextToCanvas } = require('../../utils/textImage');
+
 const STORAGE_KEY = "TEXT_FULLSCREEN_CONFIG";
 
 // 「长按可直接保存图片」提示只显示一次
@@ -34,6 +36,7 @@ Page({
         showColor: typeof cache.showColor === 'boolean' ? cache.showColor : true,
         bgColor: cache.bgColor || "#000000",
         textColor: cache.textColor || "#ffffff",
+        text: cache.text || "",
       });
     }
 
@@ -43,11 +46,8 @@ Page({
 
   // 画布按横屏尺寸创建,与「全屏显示」页保存的图片保持一致
   initSaveCanvas() {
-    const info = wx.getSystemInfoSync();
-    this.setData({
-      canvasWidth: Math.max(info.windowWidth, info.windowHeight),
-      canvasHeight: Math.min(info.windowWidth, info.windowHeight)
-    });
+    const { width, height } = getLandscapeSize();
+    this.setData({ canvasWidth: width, canvasHeight: height });
   },
 
   showSaveHintOnce() {
@@ -59,14 +59,21 @@ Page({
   onHide() {
     // 离开页面时清掉 focus,否则从全屏页回来再点输入框不会重新弹键盘
     if (this.data.focus) this.setData({ focus: false });
+    // 把还没落盘的文案存一下
+    if (this._saveTimer) {
+      clearTimeout(this._saveTimer);
+      this._saveTimer = null;
+      this.saveConfig();
+    }
   },
 
   saveConfig() {
-    // showColor 也要一起写回,否则改颜色会把「隐藏配色」的设置冲掉
+    // showColor / text 也要一起写回,否则会被其它设置覆盖
     wx.setStorageSync(STORAGE_KEY, {
       showColor: this.data.showColor,
       bgColor: this.data.bgColor,
       textColor: this.data.textColor,
+      text: this.data.text,
     });
   },
 
@@ -85,7 +92,12 @@ Page({
       text: e.detail.value
     });
 
-    this.saveConfig();
+    // 输入时防抖,避免每敲一个字都写一次本地存储
+    clearTimeout(this._saveTimer);
+    this._saveTimer = setTimeout(() => {
+      this._saveTimer = null;
+      this.saveConfig();
+    }, 300);
   },
 
   onBgColorSelect(e) {
@@ -107,8 +119,10 @@ Page({
   onFullscreen() {
     // 长按保存时可能同时触发 tap,忽略这一次,避免误跳全屏
     if (this._suppressTap) return;
+    // 文案可能很长,不放进 URL,全屏页从本地草稿读取
+    this.saveConfig();
     wx.navigateTo({
-      url: `/pages/text/fullscreen?text=${encodeURIComponent(this.data.text)}&bgColor=${encodeURIComponent(this.data.bgColor)}&textColor=${encodeURIComponent(this.data.textColor)}`
+      url: `/pages/text/fullscreen?bgColor=${encodeURIComponent(this.data.bgColor)}&textColor=${encodeURIComponent(this.data.textColor)}`
     });
   },
 
@@ -175,25 +189,9 @@ Page({
 
   drawAndSave() {
     const { canvasWidth: width, canvasHeight: height, text, bgColor, textColor } = this.data;
-    const fontSize = 60;
     const ctx = wx.createCanvasContext('saveCanvas', this);
 
-    ctx.setFillStyle(bgColor);
-    ctx.fillRect(0, 0, width, height);
-
-    ctx.setFillStyle(textColor);
-    ctx.setTextAlign('center');
-    ctx.setTextBaseline('middle');
-    ctx.setFontSize(fontSize);
-
-    const maxCharsPerLine = Math.floor(width * 0.9 / (fontSize * 0.6));
-    const lines = this.splitTextIntoLines(text, maxCharsPerLine);
-    const lineHeight = fontSize * 1.4;
-    const startY = (height - lines.length * lineHeight) / 2 + lineHeight / 2;
-
-    lines.forEach((line, index) => {
-      ctx.fillText(line, width / 2, startY + index * lineHeight);
-    });
+    drawTextToCanvas(ctx, { width, height, text, bgColor, textColor });
 
     ctx.draw(false, () => {
       wx.showLoading({ title: '保存图片中...', mask: true });
@@ -207,28 +205,6 @@ Page({
         }
       }, this);
     });
-  },
-
-  splitTextIntoLines(text, maxCharsPerLine) {
-    const lines = [];
-    let currentLine = '';
-    if (text.length <= maxCharsPerLine) return [text];
-
-    for (let i = 0; i < text.length; i++) {
-      currentLine += text[i];
-      if (currentLine.length >= maxCharsPerLine ||
-          (i < text.length - 1 && this.isPunctuation(text[i]) && currentLine.length > maxCharsPerLine * 0.7)) {
-        lines.push(currentLine);
-        currentLine = '';
-      }
-    }
-    if (currentLine.length > 0) lines.push(currentLine);
-    return lines;
-  },
-
-  isPunctuation(char) {
-    const punctuations = ['，', '。', '！', '？', '；', '：', '、', ',', '.', '!', '?', ';', ':'];
-    return punctuations.includes(char);
   },
 
   saveToAlbum(tempFilePath) {
@@ -276,7 +252,7 @@ Page({
   
   showClock: function () {
     wx.navigateTo({
-      url: `/pages/text/clock?text=${encodeURIComponent(this.data.text)}&bgColor=${encodeURIComponent(this.data.bgColor)}&textColor=${encodeURIComponent(this.data.textColor)}`
+      url: `/pages/text/clock?bgColor=${encodeURIComponent(this.data.bgColor)}&textColor=${encodeURIComponent(this.data.textColor)}`
     });
   },
 

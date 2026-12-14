@@ -8,7 +8,7 @@
     <text class="status {{statusClass}}">{{statusText}}</text>
     <text class="status-hint">{{statusHint}}</text>
     <text class="status-timer" wx:if="{{recording}}">{{durationText}}</text>
-    <text class="debug">{{debugText}}</text>
+    <text class="debug" wx:if="{{showDebug}}">{{debugText}}</text>
   </view>
 
   <block wx:if="{{settingsOpen}}">
@@ -25,6 +25,11 @@
       </view>
       <slider min="500" max="2000" step="50" value="{{silenceMs}}" activeColor="#1abc8c" block-size="28" bindchanging="onSilenceChanging" bindchange="onSilenceChange" />
       <text class="setting-hint">推荐 0.7 秒。调小反应更快,调大不容易被说话中的停顿打断。</text>
+      <view class="setting-divider"></view>
+      <view class="setting-row switch-row">
+        <text class="setting-label">显示调试信息</text>
+        <switch checked="{{showDebug}}" color="#1abc8c" bindchange="onToggleDebug" />
+      </view>
     </view>
 
     <view class="mode">

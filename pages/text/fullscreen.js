@@ -1,3 +1,7 @@
+const { getLandscapeSize, drawTextToCanvas } = require('../../utils/textImage');
+
+const STORAGE_KEY = 'TEXT_FULLSCREEN_CONFIG';
+
 Page({
   data: {
     text: "",
@@ -14,10 +18,12 @@ Page({
   },
 
   onLoad(options) {
+    // 文案不通过 URL 传递(可能超长),优先用本地草稿
+    const cache = wx.getStorageSync(STORAGE_KEY) || {};
     this.setData({
-      text: decodeURIComponent(options.text || ""),
-      bgColor: decodeURIComponent(options.bgColor || "#000000"),
-      textColor: decodeURIComponent(options.textColor || "#ffffff"),
+      text: decodeURIComponent(options.text || "") || cache.text || "",
+      bgColor: decodeURIComponent(options.bgColor || "") || cache.bgColor || "#000000",
+      textColor: decodeURIComponent(options.textColor || "") || cache.textColor || "#ffffff",
     });
     
     this.getCanvasSize();
@@ -44,28 +50,11 @@ Page({
     }
   },
 
-// 获取横屏画布尺寸（优化版本）
+// 获取横屏画布尺寸
 getCanvasSize() {
-  const systemInfo = wx.getSystemInfoSync();
-  
-  // 使用windowHeight和windowWidth，因为它们不包含导航栏
-  let canvasWidth, canvasHeight;
-  
-  if (systemInfo.windowWidth > systemInfo.windowHeight) {
-    // 已经是横屏
-    canvasWidth = systemInfo.windowWidth;
-    canvasHeight = systemInfo.windowHeight;
-  } else {
-    // 竖屏状态，交换宽高
-    canvasWidth = systemInfo.windowHeight;
-    canvasHeight = systemInfo.windowWidth;
-  }
-  
-  this.setData({
-    canvasWidth,
-    canvasHeight
-  });
-  
+  const { width, height } = getLandscapeSize();
+  this.setData({ canvasWidth: width, canvasHeight: height });
+
   // 延迟执行绘制，确保布局已完成
   setTimeout(() => {
     this.drawCanvas();
@@ -217,69 +206,16 @@ drawCanvas() {
   const ctx = wx.createCanvasContext('shareCanvas', this);
   const { canvasWidth, canvasHeight, text, bgColor, textColor, fontSize } = this.data;
 
-  // 绘制背景
-  ctx.setFillStyle(bgColor);
-  ctx.fillRect(0, 0, canvasWidth, canvasHeight);
-
-  // 设置文字样式
-  ctx.setFillStyle(textColor);
-  ctx.setTextAlign('center');
-  ctx.setTextBaseline('middle'); // 确保基线在中间
-  ctx.setFontSize(fontSize);
-
-  // 文字换行处理
-  const maxCharsPerLine = Math.floor(canvasWidth * 0.9 / (fontSize * 0.6));
-  const lines = this.splitTextIntoLines(text, maxCharsPerLine);
-  
-  const lineHeight = fontSize * 1.4; // 稍微减小行高
-  const totalHeight = lines.length * lineHeight;
-  
-  // 更精确的垂直居中计算
-  const startY = (canvasHeight - totalHeight) / 2 + lineHeight / 2;
-
-  lines.forEach((line, index) => {
-    // 确保每行文字在正确的位置
-    const yPos = startY + index * lineHeight;
-    ctx.fillText(line, canvasWidth / 2, yPos);
+  drawTextToCanvas(ctx, {
+    width: canvasWidth,
+    height: canvasHeight,
+    text,
+    bgColor,
+    textColor,
+    fontSize
   });
 
   ctx.draw(false);
-},
-
-// 将文字分割成多行（优化版本）
-splitTextIntoLines(text, maxCharsPerLine) {
-  const lines = [];
-  let currentLine = '';
-  
-  // 如果文字很短，不需要换行
-  if (text.length <= maxCharsPerLine) {
-    return [text];
-  }
-  
-  // 按字符分割，但优先在标点符号处分行
-  for (let i = 0; i < text.length; i++) {
-    currentLine += text[i];
-    
-    // 如果达到最大字符数，或者遇到标点符号且当前行有一定长度
-    if (currentLine.length >= maxCharsPerLine || 
-        (i < text.length - 1 && this.isPunctuation(text[i]) && currentLine.length > maxCharsPerLine * 0.7)) {
-      lines.push(currentLine);
-      currentLine = '';
-    }
-  }
-  
-  // 添加最后一行
-  if (currentLine.length > 0) {
-    lines.push(currentLine);
-  }
-  
-  return lines;
-},
-
-// 判断是否是标点符号（用于智能换行）
-isPunctuation(char) {
-  const punctuations = ['，', '。', '！', '？', '；', '：', '、', ',', '.', '!', '?', ';', ':'];
-  return punctuations.includes(char);
 },
 
   // 生成图片

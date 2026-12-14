@@ -18,6 +18,7 @@ const SILENCE_KEY = 'liveSilenceMs';
 const DEFAULT_SILENCE = 700;
 const MODE_KEY = 'liveMode'; // 'headphone' | 'speaker'
 const WAIT_KEY = 'liveWaitPlayEnd'; // 播放完再继续听
+const DEBUG_KEY = 'liveShowDebug'; // 是否显示调试信息
 const MODE_HINT = {
   headphone: '耳机模式:播放时开口自动打断',
   speaker: '外放模式:播放时点「打断」停止,避免回声误触发'
@@ -158,6 +159,7 @@ Page({
     mode: 'headphone',
     modeHint: MODE_HINT.headphone,
     waitPlayEnd: true,
+    showDebug: false,
     settingsOpen: false
   },
 
@@ -172,7 +174,8 @@ Page({
     const mode = wx.getStorageSync(MODE_KEY) === 'speaker' ? 'speaker' : 'headphone';
     const waitSaved = wx.getStorageSync(WAIT_KEY);
     const waitPlayEnd = waitSaved === '' || waitSaved === undefined ? true : !!waitSaved;
-    this.setData({ mode, modeHint: MODE_HINT[mode], waitPlayEnd });
+    const showDebug = !!wx.getStorageSync(DEBUG_KEY);
+    this.setData({ mode, modeHint: MODE_HINT[mode], waitPlayEnd, showDebug });
 
     this.recActive = false;
     this.pendingStop = false;
@@ -676,6 +679,12 @@ Page({
     wx.setStorageSync(WAIT_KEY, v);
     this.setData({ waitPlayEnd: v, debugText: `等播放完:${v ? '开' : '关'}` });
     if (this.statusKey) this.setStatus(this.statusKey);
+  },
+
+  onToggleDebug(e) {
+    const v = !!e.detail.value;
+    wx.setStorageSync(DEBUG_KEY, v);
+    this.setData({ showDebug: v });
   },
 
   startTimer() {

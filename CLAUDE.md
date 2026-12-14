@@ -15,10 +15,9 @@ AppID `wxd124940fbee66d6f`，基础库 `3.12.0`，三个 tab：录音 / 跟读 /
 | `pages/repeat/` | 复读机：选收藏、变速、循环（非 tab，首页入口进入） |
 | `pages/live/` | **跟读**（核心，见下）：实时 PCM 录音 → VAD 判停 → 自动回放 |
 | `pages/text/` | **全屏文字**（迁移自 `big_text`）：输入配色 → 横屏全屏（双指缩放/长按存图）、全屏时钟、功能说明 |
-| `app.js` | 首开一次性弹窗（介绍跟读模式，跳转 tab） |
+| `app.js` | 首开一次性弹窗（介绍三个 tab） |
 | `assets/` | tabBar 图标：`xxx.png` 灰绿 `#8CA09B`，`xxx_on.png` 亮绿 `#1ABC8C`，128×128、<40KB |
-| `cloudfunctions/` | **历史残留，页面未调用 `wx.cloud`**，改动无需关心 |
-| `utils/util.js` | 只有一个 `formatTime` |
+| `utils/textImage.js` | 全屏文字：横屏画布尺寸、换行与绘制（首页长按保存和全屏页共用） |
 
 ## 录音文件持久化（`pages/record_cloud/`）
 
@@ -67,7 +66,8 @@ recorder.start({format:'PCM', frameSize:2KB, sampleRate:24000})
 - **状态以 `this.data.session` 为准**，不要另设 `this.session`（历史上两套状态导致按钮不切换）
 - **监听器用具名引用**注册并在卸载时 `offXxx`：RecorderManager 是全局单例，
   匿名监听会跨页面叠加。`pages/record_cloud` 的 `_onRecStop` / `_onPlayerEnded` 等就是这个原因
-- **灰色 `debugText` 是主要排障手段**：帧数、音量倍数、录音路由、重启过程都打在这里
+- **灰色 `debugText` 是主要排障手段**：帧数、音量倍数、录音路由、重启过程都打在这里；
+  默认隐藏，设置面板「显示调试信息」打开（`liveShowDebug`）
 - 页面切走（`onHide`）必须结束会话：`live` 直接 `endSession()`，`record_cloud` 自动 `onStop()`
 - 会话期间 `wx.setKeepScreenOn(true)`；手动锁屏/切后台会结束录音（微信限制，无解）
 - 进入跟读页会 `cleanupOldSegs()` 清理崩溃残留的 `live_*.wav`
@@ -116,9 +116,10 @@ recorder.start({format:'PCM', frameSize:2KB, sampleRate:24000})
 | `liveSilenceMs` | 判停阈值 500–2000，默认 700 |
 | `liveMode` | `headphone` / `speaker` |
 | `liveWaitPlayEnd` | 是否等播放完再继续听，默认 true |
-| `liveIntroShown` | 首开介绍弹窗已展示标记 |
+| `liveShowDebug` | 跟读页是否显示调试信息，默认 false |
+| `appIntroShownV2` | 首开介绍弹窗已展示标记 |
 | `voiceConsentV1` | 《声纹授权协议》已同意 |
-| `TEXT_FULLSCREEN_CONFIG` | 全屏文字：背景色 / 文字色 / 是否显示配色 |
+| `TEXT_FULLSCREEN_CONFIG` | 全屏文字：文案草稿 / 背景色 / 文字色 / 是否显示配色 |
 | `textSaveHintShownV1` | 「长按可直接保存图片」提示已显示 |
 
 ## 开发约定
@@ -126,6 +127,6 @@ recorder.start({format:'PCM', frameSize:2KB, sampleRate:24000})
 - 注释、提示文案都写中文；UI 面向老人：大字号、大按钮、少层级（设置收在右上角「设置」胶囊里）
 - 改完 JS 跑一次 `node --check pages/live/index.js`（没有构建步骤、没有测试）
 - 真机验证为主：开发者工具只能看 UI，录音/播放行为必须真机测（iOS + 安卓/鸿蒙）
-- 分支：默认分支 `main`，功能开发在 `feat/live-follow-along`，不要在 main 上直接提交
+- 分支：默认分支 `main`，当前直接在 `main` 上提交
 - 不做：后端、云存储、保存跟读片段、分享/阅后即焚类功能（已被下过线）
 - 待真机验证：安卓回放时说话能否打断、来电挂断后能否自动恢复、蓝牙耳机路由

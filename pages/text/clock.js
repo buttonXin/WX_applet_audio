@@ -191,14 +191,15 @@ Page({
   // 电量显示
   // =========================
   updateBattery() {
-    wx.getBatteryInfo({
-      success: (res) => {
-        // level: 0~100
-        this.setData({
-          batteryPercent: res.level
-        })
+    try {
+      const res = wx.getBatteryInfoSync()
+      // level: 0~100
+      if (res && typeof res.level === 'number') {
+        this.setData({ batteryPercent: res.level })
       }
-    })
+    } catch (e) {
+      console.error('获取电量失败', e)
+    }
   },
 
   startBatteryWatcher() {

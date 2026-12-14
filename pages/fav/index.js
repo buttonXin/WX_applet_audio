@@ -43,6 +43,12 @@ Page({
 
   findById(id) { return this.data.list.find(i => String(i.id) === String(id)); },
 
+  onGoRecord() {
+    wx.navigateBack({
+      fail() { wx.switchTab({ url: '/pages/record_cloud/index' }); }
+    });
+  },
+
   onPlay(e) {
     const id = e.currentTarget.dataset.id;
     const item = this.findById(id);

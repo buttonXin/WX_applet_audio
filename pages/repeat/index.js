@@ -11,10 +11,7 @@ Page({
     speed: 1,
     progress: 0,
     currentTime: '00:00',
-    duration: '00:00',
-    abMode: false,
-    pointA: null,
-    pointB: null
+    duration: '00:00'
   },
   onLoad() {
     // 监听器只在页面加载时注册一次,避免每次切换录音都叠加回调
@@ -23,9 +20,6 @@ Page({
       const cur = audio.currentTime || 0;
       const progress = dur ? Math.min(100, (cur / dur) * 100) : 0;
       this.setData({ currentTime: this.fmt(cur), duration: this.fmt(dur), progress });
-      if (this.data.abMode && this.data.pointB && cur >= this.data.pointB) {
-        audio.seek(this.data.pointA || 0);
-      }
     };
     this._onEnded = () => this.setData({ playing: false });
     this._onError = err => {
@@ -127,18 +121,6 @@ Page({
     const speed = Number(e.detail.value);
     audio.playbackRate = speed;
     this.setData({ speed });
-  },
-  onSetAB() {
-    const cur = audio.currentTime || 0;
-    if (!this.data.pointA) {
-      this.setData({ pointA: cur, abMode: false });
-      wx.showToast({ title: '已设置 A 点', icon: 'none' });
-    } else if (!this.data.pointB) {
-      if (cur <= this.data.pointA) return wx.showToast({ title: 'B 点需大于 A 点', icon: 'none' });
-      this.setData({ pointB: cur, abMode: true });
-      wx.showToast({ title: 'A-B 循环开启', icon: 'none' });
-    }
-  },
-  onClearAB() { this.setData({ pointA: null, pointB: null, abMode: false }); },
+  }
 
 });
