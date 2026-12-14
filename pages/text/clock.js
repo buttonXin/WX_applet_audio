@@ -64,6 +64,13 @@ Page({
     wx.setKeepScreenOn({ keepScreenOn: false })
   },
 
+  // 自定义导航没有原生返回,给老人一个明显的返回入口
+  onBack() {
+    wx.navigateBack({
+      fail() { wx.switchTab({ url: '/pages/text/index' }); }
+    });
+  },
+
   // =========================
   // 长按显示/隐藏面板
   // =========================

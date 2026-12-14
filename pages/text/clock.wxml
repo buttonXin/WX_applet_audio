@@ -22,6 +22,9 @@
   </view>
 </view>
 
+<!-- 自定义导航没有原生返回,提供一个明显的返回入口 -->
+<view class="back-btn" bindtap="onBack">返回</view>
+
 <!-- 设置面板：右下角浮窗 -->
 <view class="panel {{showPanel ? 'show' : ''}}">
   <view class="panel-title">设置</view>

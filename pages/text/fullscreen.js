@@ -50,6 +50,13 @@ Page({
     }
   },
 
+  // 自定义导航没有原生返回,给老人一个明显的返回入口
+  onBack() {
+    wx.navigateBack({
+      fail() { wx.switchTab({ url: '/pages/text/index' }); }
+    });
+  },
+
 // 获取横屏画布尺寸
 getCanvasSize() {
   const { width, height } = getLandscapeSize();
@@ -142,64 +149,64 @@ getCanvasSize() {
   // 长按处理
   handleLongPress() {
     if (this.data.isGenerating) return;
-    
+
     this.setData({ isGenerating: true });
-    
-    wx.showLoading({
-      title: '生成图片中...',
-      mask: true
-    });
-    
+
     // 延迟一下确保canvas绘制完成
     setTimeout(() => {
-
-       // 1. 检查授权状态
-    wx.getSetting({
-      success: (res) => {
-        const authSetting = res.authSetting;
-        // 判断授权状态，注意要用中括号语法[2](@ref)
-        if (authSetting['scope.writePhotosAlbum'] === true) {
-          // 情况1：用户已授权，直接保存
-          this.generateImage();
-        } else if (authSetting['scope.writePhotosAlbum'] === false) {
-          // 情况2：用户之前已拒绝授权，需引导至设置页手动开启[4,7](@ref)
-          wx.showModal({
-            title: '提示',
-            content: '需要您授权保存图片到相册，是否去设置开启？',
-            success: (modalRes) => {
-              if (modalRes.confirm) {
-                // 打开设置页面
+      wx.getSetting({
+        success: res => {
+          const auth = res.authSetting['scope.writePhotosAlbum'];
+          if (auth === true) {
+            this.startGenerate();
+          } else if (auth === false) {
+            // 之前拒绝过,引导去设置页
+            wx.showModal({
+              title: '提示',
+              content: '需要您授权保存图片到相册，是否去设置开启？',
+              success: modalRes => {
+                if (!modalRes.confirm) {
+                  this.cancelGenerate();
+                  return;
+                }
                 wx.openSetting({
-                  success: (settingRes) => {
-                    // 用户在设置页操作后返回，检查是否开启了权限
-                    if (settingRes.authSetting['scope.writePhotosAlbum']) {
-                      this.generateImage();
-                    }
-                  }
+                  success: settingRes => {
+                    if (settingRes.authSetting['scope.writePhotosAlbum']) this.startGenerate();
+                    else this.cancelGenerate();
+                  },
+                  fail: () => this.cancelGenerate()
                 });
               }
-            }
-          });
-        } else {
-          // 情况3：未请求过授权，首次请求[6](@ref)
-          wx.authorize({
-            scope: 'scope.writePhotosAlbum',
-            success: () => {
-              // 用户同意授权
-              this.generateImage();
-            },
-            fail: () => {
-              // 用户拒绝授权
-              wx.showToast({ title: '授权失败', icon: 'none' });
-            }
-          });
+            });
+          } else {
+            // 从未申请过
+            wx.authorize({
+              scope: 'scope.writePhotosAlbum',
+              success: () => this.startGenerate(),
+              fail: () => {
+                this.cancelGenerate();
+                wx.showToast({ title: '授权失败', icon: 'none' });
+              }
+            });
+          }
+        },
+        fail: () => {
+          this.cancelGenerate();
+          wx.showToast({ title: '无法获取权限状态', icon: 'none' });
         }
-      }
-    });
-      
+      });
     }, 100);
   },
 
+  // 授权通过后再显示 loading,避免取消授权时遮罩卡住页面
+  startGenerate() {
+    wx.showLoading({ title: '生成图片中...', mask: true });
+    this.generateImage();
+  },
+
+  cancelGenerate() {
+    this.setData({ isGenerating: false });
+  },
 
  // 绘制canvas
 drawCanvas() {

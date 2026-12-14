@@ -89,6 +89,8 @@ recorder.start({format:'PCM', frameSize:2KB, sampleRate:24000})
 - 该页「全屏显示」：点击进 `fullscreen`；**长按直接保存图片**（页面内隐藏 canvas `saveCanvas`，横屏尺寸，逻辑与全屏页一致）
 - 「长按可直接保存图片」提示仅首次显示，标记存 `textSaveHintShownV1`
 - 子页面：`fullscreen` 横屏全屏（双指缩放、长按存相册）、`clock` 横屏时钟（长按呼出设置：电量/OLED 漂移/常亮）、`help` 功能说明
+- 两个横屏页都是自定义导航，原生返回被隐藏，**左上角固定「返回」按钮**（`onBack`，兜底 `switchTab`）
+- 存图片先确认相册授权，**授权通过后才 `showLoading`**；取消/拒绝分支必须 `cancelGenerate`，不能残留遮罩
 - **已去掉 Skyline**（原 `renderer: "skyline"`），改用默认 WebView 渲染，避免全局切换 `glass-easel` 影响老页面
 - **已去掉微信分享**（`onShareAppMessage` / `onShareTimeline`），遵循本项目已下线分享类功能的约定
 - 横屏靠页面 json 的 `pageOrientation: "landscape"`；存图用旧版 `wx.createCanvasContext`，该 API 仅 WebView 支持，**不要把全屏页切回 Skyline**

@@ -57,3 +57,20 @@
   margin: 0 40rpx;
   border-radius: 20rpx;
 }
+
+/* 横屏自定义导航页的返回入口 */
+.back-btn {
+  position: fixed;
+  top: 24rpx;
+  left: 24rpx;
+  top: calc(24rpx + env(safe-area-inset-top));
+  left: calc(24rpx + env(safe-area-inset-left));
+  z-index: 30;
+  padding: 18rpx 36rpx;
+  border-radius: 999rpx;
+  background: rgba(0, 0, 0, 0.35);
+  color: #fff;
+  font-size: 32rpx;
+  font-weight: 600;
+  line-height: 1;
+}
