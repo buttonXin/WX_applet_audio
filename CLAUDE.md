@@ -77,6 +77,8 @@ recorder.start({format:'PCM', frameSize:2KB, sampleRate:24000})
 ## 全屏文字页（`pages/text/`，迁移自独立小程序 big_text）
 
 - 入口 tab：`pages/text/index`（输入文字、选背景/文字颜色）
+- 该页「全屏显示」：点击进 `fullscreen`；**长按直接保存图片**（页面内隐藏 canvas `saveCanvas`，横屏尺寸，逻辑与全屏页一致）
+- 「长按可直接保存图片」提示仅首次显示，标记存 `textSaveHintShownV1`
 - 子页面：`fullscreen` 横屏全屏（双指缩放、长按存相册）、`clock` 横屏时钟（长按呼出设置：电量/OLED 漂移/常亮）、`help` 功能说明
 - **已去掉 Skyline**（原 `renderer: "skyline"`），改用默认 WebView 渲染，避免全局切换 `glass-easel` 影响老页面
 - **已去掉微信分享**（`onShareAppMessage` / `onShareTimeline`），遵循本项目已下线分享类功能的约定
@@ -108,6 +110,7 @@ recorder.start({format:'PCM', frameSize:2KB, sampleRate:24000})
 | `liveIntroShown` | 首开介绍弹窗已展示标记 |
 | `voiceConsentV1` | 《声纹授权协议》已同意 |
 | `TEXT_FULLSCREEN_CONFIG` | 全屏文字：背景色 / 文字色 / 是否显示配色 |
+| `textSaveHintShownV1` | 「长按可直接保存图片」提示已显示 |
 
 ## 开发约定
 

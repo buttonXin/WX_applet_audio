@@ -61,9 +61,10 @@
     </scroll-view>
   </view>
 
-  <!-- 全屏按钮 -->
+  <!-- 全屏按钮：点击进全屏，长按直接保存图片 -->
   <view class="btn-area">
-    <button class="btn btn-full" bindtap="onFullscreen">全屏显示</button>
+    <button class="btn btn-full" bindtap="onFullscreen" bindlongpress="onSaveImage">全屏显示</button>
+    <text class="save-hint" wx:if="{{showSaveHint}}">长按可直接保存图片</text>
   </view>
 
 </view>
@@ -84,6 +85,12 @@
   <view class="function-btn" bindtap="showFeature" >功能说明</view>
   <!-- 可以继续添加更多功能按钮 -->
 </view>
+
+<!-- 长按保存用的隐藏画布,尺寸与全屏页一致 -->
+<canvas
+  canvas-id="saveCanvas"
+  style="width: {{canvasWidth}}px; height: {{canvasHeight}}px; position: fixed; top: -9999px; left: -9999px;"
+/>
 
 </view>
 

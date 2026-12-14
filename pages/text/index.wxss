@@ -145,7 +145,7 @@
 
 .btn {
   width: 100%;
-  border-radius: 20rpx;
+  border-radius: 50rpx;
   padding: 40rpx;
   font-size: 34rpx;
   font-weight: 800;
@@ -155,6 +155,15 @@
 .btn-full {
   background: #1976d2;
   color: white;
+}
+
+/* 首次显示的长按保存提示 */
+.save-hint {
+  display: block;
+  margin-top: 18rpx;
+  text-align: center;
+  font-size: 26rpx;
+  color: #1976d2;
 }
 
 
