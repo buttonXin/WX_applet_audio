@@ -28,14 +28,21 @@ Page({
       }
     };
     this._onEnded = () => this.setData({ playing: false });
+    this._onError = err => {
+      console.error('播放出错:', err);
+      this.setData({ playing: false });
+      wx.showToast({ title: '播放失败，请重新选择录音', icon: 'none' });
+    };
     audio.onTimeUpdate(this._onTimeUpdate);
     audio.onEnded(this._onEnded);
+    audio.onError(this._onError);
   },
   onShow() { this.loadFavs(); },
   onUnload() {
     audio.stop();
     if (this._onTimeUpdate) audio.offTimeUpdate(this._onTimeUpdate);
     if (this._onEnded) audio.offEnded(this._onEnded);
+    if (this._onError) audio.offError(this._onError);
      // 重置页面数据到初始状态
   this.setData({
     playing: false,

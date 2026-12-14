@@ -10,7 +10,7 @@
             <view class="meta">时长：{{item.duration}} 秒</view>
             <view class="meta">时间：{{item.startedAtText || '--'}}</view>
           </view>
-          <button class="play" size="mini" bindtap="onPlay" data-id="{{item.id}}">播放</button>
+          <button class="play" size="mini" bindtap="onPlay" data-id="{{item.id}}">{{playingId === item.id && !paused ? '暂停' : '播放'}}</button>
         </view>
         <view class="actions">
           <button class="btn ghost" data-id="{{item.id}}" bindtap="onRename">重命名</button>

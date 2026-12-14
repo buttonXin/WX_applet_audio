@@ -58,6 +58,10 @@ Page({
       if (hasConsent()) this.onStart();
       else wx.showToast({ title: '未同意声纹协议，无法录音', icon: 'none' });
     }
+
+    // 收藏页改名后返回,同步最新的上次录音
+    const last = wx.getStorageSync('lastRecord');
+    if (last) this.setData({ lastRecord: this.withStartText(last) });
   },
 
   onHide() {
@@ -135,11 +139,17 @@ Page({
 
     this._onPlayerEnded = () => this.setData({ playing: false });
     this._onPlayerStop = () => this.setData({ playing: false });
+    this._onPlayerError = err => {
+      console.error('播放出错:', err);
+      this.setData({ playing: false });
+      wx.showToast({ title: '录音已失效，请重新录制', icon: 'none' });
+    };
 
     recorder.onStop(this._onRecStop);
     recorder.onError(this._onRecError);
     player.onEnded(this._onPlayerEnded);
     player.onStop(this._onPlayerStop);
+    player.onError(this._onPlayerError);
   },
 
   onUnload() {
@@ -150,6 +160,7 @@ Page({
     if (this._onRecError) recorder.offError(this._onRecError);
     if (this._onPlayerEnded) player.offEnded(this._onPlayerEnded);
     if (this._onPlayerStop) player.offStop(this._onPlayerStop);
+    if (this._onPlayerError) player.offError(this._onPlayerError);
   },
 
   withStartText(rec) {
@@ -346,6 +357,14 @@ Page({
           const updated = this.withStartText({ ...last, name: newName });
           wx.setStorageSync('lastRecord', updated);
           this.setData({ lastRecord: updated });
+
+          // 同步收藏列表里的同名记录
+          const favs = wx.getStorageSync('favList') || [];
+          const idx = favs.findIndex(i => String(i.id) === String(updated.id));
+          if (idx > -1) {
+            favs[idx] = { ...favs[idx], name: newName };
+            wx.setStorageSync('favList', favs);
+          }
         }
       }
     });

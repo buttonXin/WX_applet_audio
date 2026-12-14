@@ -53,12 +53,15 @@ Page({
     this.stopClock()
     this.stopAntiBurnIn()
     this.stopBatteryWatcher()
+    // 离开时钟页必须关掉常亮,否则会一直耗电
+    wx.setKeepScreenOn({ keepScreenOn: false })
   },
 
   onUnload() {
     this.stopClock()
     this.stopAntiBurnIn()
     this.stopBatteryWatcher()
+    wx.setKeepScreenOn({ keepScreenOn: false })
   },
 
   // =========================

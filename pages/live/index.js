@@ -487,6 +487,8 @@ Page({
   // ---------- 播放 ----------
 
   saveAndPlay(wav, segMs, gain) {
+    // 每次只保留当前片段,先删上一段,避免长会话文件越积越多
+    this.removeSegFile();
     const path = `${wx.env.USER_DATA_PATH}/live_${Date.now()}.wav`;
     fs.writeFile({
       filePath: path,
