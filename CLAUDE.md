@@ -3,16 +3,18 @@
 面向老人的语音复读小程序。**纯前端：无后端、无云开发、录音只存在本地临时目录**。
 主要使用场景：录一段音 → 收藏 → 反复听 / 变速 / A-B 循环；以及「跟读」——说完一句自动回放自己的声音。
 
-AppID `wxd124940fbee66d6f`，基础库 `3.12.0`，四个 tab：录音 / 复读机 / 跟读 / 收藏。
+AppID `wxd124940fbee66d6f`，基础库 `3.12.0`，三个 tab：录音 / 跟读 / 全屏文字。
+复读机、收藏已从 tabBar 移出，作为录音首页上的入口按钮进入（`navigateTo`，非 tab 页）。
 
 ## 目录
 
 | 路径 | 职责 |
 | --- | --- |
-| `pages/record_cloud/` | 录音（mp3，最长 10 分钟）+ 播放上次录音 + 重命名 + 收藏 |
-| `pages/fav/` | 收藏列表：播放 / 重命名 / 删除 |
-| `pages/repeat/` | 复读机：选收藏、变速、循环、A-B 循环 |
+| `pages/record_cloud/` | 录音（mp3，最长 10 分钟）+ 播放上次录音 + 重命名 + 收藏；**首页**，含复读机/收藏入口 |
+| `pages/fav/` | 收藏列表：播放 / 重命名 / 删除（非 tab，首页入口进入） |
+| `pages/repeat/` | 复读机：选收藏、变速、循环（非 tab，首页入口进入） |
 | `pages/live/` | **跟读**（核心，见下）：实时 PCM 录音 → VAD 判停 → 自动回放 |
+| `pages/text/` | **全屏文字**（迁移自 `big_text`）：输入配色 → 横屏全屏（双指缩放/长按存图）、全屏时钟、功能说明 |
 | `app.js` | 首开一次性弹窗（介绍跟读模式，跳转 tab） |
 | `assets/` | tabBar 图标：`xxx.png` 灰绿 `#8CA09B`，`xxx_on.png` 亮绿 `#1ABC8C`，128×128、<40KB |
 | `cloudfunctions/` | **历史残留，页面未调用 `wx.cloud`**，改动无需关心 |
@@ -72,6 +74,16 @@ recorder.start({format:'PCM', frameSize:2KB, sampleRate:24000})
 但鸿蒙/部分安卓不落实；试过 `audioMode: 'voiceChat'`（通话路由，需基础库 3.17.3+）**在鸿蒙上无效，已回退**。
 蓝牙耳机基本无解。不要重复尝试这条线。
 
+## 全屏文字页（`pages/text/`，迁移自独立小程序 big_text）
+
+- 入口 tab：`pages/text/index`（输入文字、选背景/文字颜色）
+- 子页面：`fullscreen` 横屏全屏（双指缩放、长按存相册）、`clock` 横屏时钟（长按呼出设置：电量/OLED 漂移/常亮）、`help` 功能说明
+- **已去掉 Skyline**（原 `renderer: "skyline"`），改用默认 WebView 渲染，避免全局切换 `glass-easel` 影响老页面
+- **已去掉微信分享**（`onShareAppMessage` / `onShareTimeline`），遵循本项目已下线分享类功能的约定
+- 横屏靠页面 json 的 `pageOrientation: "landscape"`；存图用旧版 `wx.createCanvasContext`，该 API 仅 WebView 支持，**不要把全屏页切回 Skyline**
+- 未迁移 big_text 的 `landscape` / `logs`（死代码）及其 `utils/util.js`
+- 未迁移的大坑：原 `showColor` 缓存默认值 `cache.showColor || true` 恒为 true，已改为布尔判断
+
 ## 声纹授权（审核硬要求，不要绕过）
 
 审核驳回原因：采集用户声音属于收集个人信息，必须有独立的《声纹授权协议》并取得同意后才能调用麦克风。
@@ -95,6 +107,7 @@ recorder.start({format:'PCM', frameSize:2KB, sampleRate:24000})
 | `liveWaitPlayEnd` | 是否等播放完再继续听，默认 true |
 | `liveIntroShown` | 首开介绍弹窗已展示标记 |
 | `voiceConsentV1` | 《声纹授权协议》已同意 |
+| `TEXT_FULLSCREEN_CONFIG` | 全屏文字：背景色 / 文字色 / 是否显示配色 |
 
 ## 开发约定
 

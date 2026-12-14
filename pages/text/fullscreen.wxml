@@ -1,0 +1,26 @@
+<view class="container"  style="background-color: {{bgColor}}; color: {{textColor}}; font-size: {{fontSize}}px;">
+  <!-- 隐藏的画布 -->
+  <canvas 
+    canvas-id="shareCanvas" 
+    style="width: {{canvasWidth}}px; height: {{canvasHeight}}px; position: fixed; top: -9999px; left: -9999px;"
+  />
+  
+  <!-- 显示区域 -->
+  <view 
+    class="display-area"
+    style="background-color: {{bgColor}}; color: {{textColor}}; font-size: {{fontSize}}px;"
+    bindtouchstart="onTouchStart"
+    bindtouchmove="onTouchMove"
+    bindtouchend="onTouchEnd"
+  >
+       <!-- 使用独立的text容器确保居中 -->
+       <view class="text-container" style="color: {{textColor}}; font-size: {{fontSize}}px;">
+      <text class="display-text">{{text}}</text>
+    </view>
+    
+    <!-- 操作提示 -->
+    <view class="hint" wx:if="{{!isGenerating && showTips}}">
+      <text>单指长按保存图片 | 双指缩放调整文字大小</text>
+    </view>
+  </view>
+</view>

@@ -233,6 +233,16 @@ Page({
     wx.navigateTo({ url: '/pages/agreement/index' });
   },
 
+  // 复读机 / 收藏已从 tabBar 移出,改为首页入口
+  // 录音中跳走由 onHide 统一 onStop,这里不重复调用
+  onGoRepeat() {
+    wx.navigateTo({ url: '/pages/repeat/index' });
+  },
+
+  onGoFav() {
+    wx.navigateTo({ url: '/pages/fav/index' });
+  },
+
   onTogglePlay() {
     const last = this.data.lastRecord;
     if (!last) return wx.showToast({ title: '暂无录音', icon: 'none' });

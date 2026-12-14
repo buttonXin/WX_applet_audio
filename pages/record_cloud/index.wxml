@@ -19,6 +19,12 @@
     </view>
     <text class="empty" wx:else>暂无录音，点击下方「开始录音」</text>
   </view>
+
+  <view class="entries">
+    <button class="entry-btn" bindtap="onGoRepeat">复读机</button>
+    <button class="entry-btn" bindtap="onGoFav">我的收藏</button>
+  </view>
+
   <text class="hint">最长录制时间：{{maxDuration / 60 / 1000}} 分钟</text>
   <button class="link-btn" open-type="contact">遇到问题/改进建议？请联系客服</button>
   <text class="agree-link" bindtap="onOpenAgreement">《声纹授权协议》</text>

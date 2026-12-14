@@ -1,0 +1,90 @@
+<view class="page">
+
+<view class="card">
+
+  <view class="title">输入文字</view>
+
+  <!-- 输入框：点击区域直接弹键盘 -->
+  <view class="input-box" style="background-color: {{bgColor}}" bindtap="focusInput">
+    <textarea
+      id="mainInput"
+      class="textarea"
+      style="color: {{textColor}}"
+      placeholder="请输入文字..."
+      placeholder-style="color: {{textColor}}"
+      value="{{text}}"
+      maxlength="-1"
+      auto-height="false"
+      focus="{{focus}}"
+      bindinput="onInput"
+      show-confirm-bar="{{false}}"
+    adjust-position="{{true}}"
+    disable-default-padding="{{true}}"
+    />
+  </view>
+
+  <!-- 背景颜色 -->
+  <view class="row" wx:if="{{showColor}}" >
+    <text class="row-title">背景颜色</text>
+
+    <scroll-view scroll-x class="color-scroll" show-scrollbar="false">
+      <view class="color-list">
+        <block wx:for="{{bgColors}}" wx:key="*this">
+          <view
+            class="color-wrapper {{bgColor === item ? 'selected' : ''}}"
+            data-color="{{item}}"
+            bindtap="onBgColorSelect"
+          >
+            <view class="color-dot" style="background-color: {{item}}"></view>
+          </view>
+        </block>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 文字颜色 -->
+  <view class="row" wx:if="{{showColor}}" >
+    <text class="row-title">文字颜色</text>
+
+    <scroll-view scroll-x class="color-scroll" show-scrollbar="false">
+      <view class="color-list">
+        <block wx:for="{{textColors}}" wx:key="*this">
+          <view
+            class="color-wrapper {{textColor === item ? 'selected' : ''}}"
+            data-color="{{item}}"
+            bindtap="onTextColorSelect"
+          >
+            <view class="color-dot" style="background-color: {{item}}"></view>
+          </view>
+        </block>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 全屏按钮 -->
+  <view class="btn-area">
+    <button class="btn btn-full" bindtap="onFullscreen">全屏显示</button>
+  </view>
+
+</view>
+
+<!-- 右下角触发按钮 -->
+<view class="floating-action-btn" bindtap="showModal">更多功能</view>
+
+<!-- 弹窗遮罩层 -->
+<view class="modal-mask {{showModalStatus ? 'show' : ''}}" catchtap="hideModal"></view>
+
+<!-- 弹窗内容区域 -->
+<view class="modal-content {{showModalStatus ? 'show' : ''}}">
+  <view class="panel-item">
+    <view class="label">显示颜色配置</view>
+    <switch checked="{{showColor}}" bindchange="showColor" />
+  </view>
+  <view class="function-btn" bindtap="showClock">跳转全屏时钟</view>
+  <view class="function-btn" bindtap="showFeature" >功能说明</view>
+  <!-- 可以继续添加更多功能按钮 -->
+</view>
+
+</view>
+
+

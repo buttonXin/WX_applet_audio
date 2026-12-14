@@ -16,9 +16,26 @@ Page({
     pointA: null,
     pointB: null
   },
+  onLoad() {
+    // 监听器只在页面加载时注册一次,避免每次切换录音都叠加回调
+    this._onTimeUpdate = () => {
+      const dur = audio.duration || 0;
+      const cur = audio.currentTime || 0;
+      const progress = dur ? Math.min(100, (cur / dur) * 100) : 0;
+      this.setData({ currentTime: this.fmt(cur), duration: this.fmt(dur), progress });
+      if (this.data.abMode && this.data.pointB && cur >= this.data.pointB) {
+        audio.seek(this.data.pointA || 0);
+      }
+    };
+    this._onEnded = () => this.setData({ playing: false });
+    audio.onTimeUpdate(this._onTimeUpdate);
+    audio.onEnded(this._onEnded);
+  },
   onShow() { this.loadFavs(); },
   onUnload() {
     audio.stop();
+    if (this._onTimeUpdate) audio.offTimeUpdate(this._onTimeUpdate);
+    if (this._onEnded) audio.offEnded(this._onEnded);
      // 重置页面数据到初始状态
   this.setData({
     playing: false,
@@ -51,14 +68,10 @@ Page({
         success(res) {
           // 用户点击确认按钮后的回调
           if (res.confirm) {
-            console.log('用户点击了确认');
-            wx.reLaunch({
-              url: '/pages/record_cloud/index', // 替换为你的首页路径
-              success() {
-                console.log('已跳转到首页');
-              },
-              fail(err) {
-                console.error('跳转失败:', err);
+            // 复读机现在从首页进入,返回首页即可;没有上一页时兜底切到录音 tab
+            wx.navigateBack({
+              fail() {
+                wx.switchTab({ url: '/pages/record_cloud/index' });
               }
             });
           }
@@ -81,16 +94,6 @@ Page({
     audio.src = item.path;
     audio.loop = this.data.loop;
     audio.playbackRate = this.data.speed;
-    audio.onTimeUpdate(() => {
-      const dur = audio.duration || 0;
-      const cur = audio.currentTime || 0;
-      const progress = dur ? Math.min(100, (cur / dur) * 100) : 0;
-      this.setData({ currentTime: this.fmt(cur), duration: this.fmt(dur), progress });
-      if (this.data.abMode && this.data.pointB && cur >= this.data.pointB) {
-        audio.seek(this.data.pointA || 0);
-      }
-    });
-    audio.onEnded(() => this.setData({ playing: false }));
     this.setData({ current: item, currentName: item.name, playing: false, progress: 0, currentTime: '00:00', duration: '00:00' });
   },
   fmt(sec) {

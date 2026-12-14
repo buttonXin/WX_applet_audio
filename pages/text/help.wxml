@@ -1,0 +1,21 @@
+<view class="page">
+
+
+  <view class="title1">全屏显示</view>
+  <view class="title_1">双指可以放大缩小文字,并且提供长按将当前页面保存为图片.</view>
+
+  <view class="divider"></view>
+  <view class="title2">显示颜色配置</view>
+  <view class="title_2">可以实时预览效果, 并且修改全屏显示 以及 全屏时钟的背景与文字颜色.</view>
+
+  <view class="divider"></view>
+  <view class="title3">跳转全屏时钟</view>
+  <view class="title_3">长按可以修改全屏时钟内的一些功能,比如关闭电量显示等.</view>
+
+  <view class="divider"></view>
+  <view class="title3">联系开发者</view>
+  <view class="title_1">oldhigh233@2925.com</view>
+
+  
+
+</view>

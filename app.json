@@ -1,31 +1,38 @@
 {
   "pages": [
     "pages/record_cloud/index",
+    "pages/live/index",
+    "pages/text/index",
     "pages/fav/index",
     "pages/repeat/index",
-    "pages/live/index",
-    "pages/agreement/index"
+    "pages/agreement/index",
+    "pages/text/fullscreen",
+    "pages/text/clock",
+    "pages/text/help"
   ],
   "permission": {
     "scope.record": {
       "desc": "用于录制并回放你的声音，实现录音、复读机与跟读功能。使用前需同意《声纹授权协议》。"
+    },
+    "scope.writePhotosAlbum": {
+      "desc": "用于将全屏文字保存到您的手机相册。"
     }
   },
+  "resizable": true,
   "tabBar": {
     "color": "#666",
     "selectedColor": "#07c160",
     "borderStyle": "black",
     "list": [
       { "pagePath": "pages/record_cloud/index", "text": "录音", "iconPath": "assets/rec.png", "selectedIconPath": "assets/rec_on.png" },
-      { "pagePath": "pages/repeat/index", "text": "复读机", "iconPath": "assets/repeat.png", "selectedIconPath": "assets/repeat_on.png" },
       { "pagePath": "pages/live/index", "text": "跟读", "iconPath": "assets/follow.png", "selectedIconPath": "assets/follow_on.png" },
-      { "pagePath": "pages/fav/index", "text": "收藏", "iconPath": "assets/fav.png", "selectedIconPath": "assets/fav_on.png" }
+      { "pagePath": "pages/text/index", "text": "全屏文字", "iconPath": "assets/bigtext.png", "selectedIconPath": "assets/bigtext_on.png" }
     ]
   },
-  
+
   "window": { "navigationBarTitleText": "复读机" ,
   "navigationBarBackgroundColor": "#fff",
-  "navigationBarTextStyle": "black", 
+  "navigationBarTextStyle": "black",
   "backgroundColor": "#fff"
 }
 }

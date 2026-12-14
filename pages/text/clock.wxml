@@ -1,0 +1,45 @@
+<!-- 背景层：永远铺满，防止漂移露底 -->
+<view class="bg-layer"></view>
+
+<!-- 内容层：漂移只作用于这里 -->
+<view class="content-layer"
+
+  style="transform: translate({{offsetX}}px, {{offsetY}}px); background-color: {{bgColor}}; color: {{textColor}}; font-size: {{fontSize}}px;"
+  bindlongpress="onLongPress">
+
+  <view class="top-date-area">
+    <!-- 顶部日期 -->
+    <view class="top-date">{{dateText}}</view>
+  </view>
+
+
+  <!-- 右上角电量 -->
+  <view class="battery-text" wx:if="{{showBattery}}"  >{{batteryPercent}}%</view>
+
+  <!-- 时间区域 -->
+  <view class="time-area">
+    <view class="center-time">{{timeText}}</view>
+  </view>
+</view>
+
+<!-- 设置面板：右下角浮窗 -->
+<view class="panel {{showPanel ? 'show' : ''}}">
+  <view class="panel-title">设置</view>
+
+  <view class="panel-item">
+    <view class="label">显示电量</view>
+    <switch checked="{{showBattery}}" bindchange="onShowBattery" />
+  </view>
+
+  <view class="panel-item">
+    <view class="label">OLED 漂移</view>
+    <switch checked="{{antiBurnIn}}" bindchange="onToggleAntiBurnIn" />
+  </view>
+
+  <view class="panel-item">
+    <view class="label">屏幕常亮</view>
+    <switch checked="{{keepScreenOn}}" bindchange="onToggleKeepScreenOn" />
+  </view>
+
+  <view class="panel-tip">长按屏幕可呼出 / 收起设置</view>
+</view>

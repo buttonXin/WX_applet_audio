@@ -1,0 +1,243 @@
+.page {
+  width: 100vw;
+  height: 100vh;
+  background: #f2f4f7;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  padding: 40rpx;
+  box-sizing: border-box;
+}
+
+/* Material Card */
+.card {
+  width: 100%;
+  max-width: 680rpx;
+
+  background: #ffffff;
+  border-radius: 28rpx;
+
+  padding: 44rpx 34rpx;
+  box-sizing: border-box;
+
+  box-shadow: 0 14rpx 34rpx rgba(0, 0, 0, 0.12);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.title {
+  font-size: 36rpx;
+  font-weight: 800;
+  color: #111;
+  text-align: center;
+  margin-bottom: 30rpx;
+}
+
+/* 输入框区域 */
+.input-box {
+  width: 100%;
+  height: 300rpx; /* 约100px */
+
+  border-radius: 50rpx;
+  border: 2rpx solid rgba(0, 0, 0, 0.12);
+  box-sizing: border-box;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+  box-sizing: border-box;
+  padding-top: 0 !important;
+}
+
+.textarea {
+  width: 100%;
+  height: 200rpx;
+  font-size: 34rpx;
+  line-height: 46rpx;
+  padding: 20rpx;
+  text-align: center;
+  font-weight: 700;
+  box-sizing: border-box;
+}
+
+/* 每一行 */
+.row {
+  width: 100%;
+  margin-top: 34rpx;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.row-title {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #333;
+  text-align: center;
+  margin-bottom: 18rpx;
+}
+
+/* 横向滑动 */
+.color-scroll {
+  width: 100%;
+  overflow: hidden;
+}
+
+.color-list {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+
+  padding: 12rpx 12rpx;
+  box-sizing: border-box;
+
+  gap: 22rpx;
+}
+
+/* 外层容器固定尺寸，防止选中状态挤压布局 */
+.color-wrapper {
+  width: 76rpx;
+  height: 76rpx;
+  border-radius: 50%;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  position: relative;
+  flex-shrink: 0;
+}
+
+/* 颜色圆点 */
+.color-dot {
+  width: 54rpx;
+  height: 54rpx;
+  border-radius: 50%;
+
+  box-shadow: 0 6rpx 12rpx rgba(0, 0, 0, 0.18);
+}
+
+/* 选中外圈：比圆点大一圈，但不改变布局 */
+.color-wrapper.selected::after {
+  content: "";
+  position: absolute;
+
+  width: 96rpx;
+  height: 96rpx;
+
+  border-radius: 50%;
+  border: 6rpx solid #111;
+
+  box-sizing: border-box;
+}
+
+/* 全屏按钮 */
+.btn-area {
+  width: 100%;
+  margin-top: 44rpx;
+}
+
+.btn {
+  width: 100%;
+  border-radius: 20rpx;
+  padding: 40rpx;
+  font-size: 34rpx;
+  font-weight: 800;
+  text-align: center;
+}
+
+.btn-full {
+  background: #1976d2;
+  color: white;
+}
+
+
+/* btn */
+.button-container {
+  position: fixed;
+  bottom: 40rpx;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 20rpx;
+}
+
+/* 右下角悬浮按钮样式 */
+.floating-action-btn {
+  position: fixed; /* 关键：固定定位 */
+  right: 30rpx;
+  bottom: 30rpx;
+  z-index: 999; /* 确保按钮在最上层 */
+  background-color: #007aff; /* 按钮背景色，可自定义 */
+  color: white;
+  padding: 20rpx 30rpx;
+  border-radius: 50rpx;
+  font-size: 28rpx;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.3); /* 添加阴影提升层次感 */
+}
+
+/* 遮罩层样式 */
+.modal-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5); /* 半透明黑色遮罩 */
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s ease;
+  z-index: 1000; /* 遮罩层在按钮之上 */
+}
+.modal-mask.show {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* 弹窗内容区域样式 */
+.modal-content {
+  position: fixed;
+  bottom: -100%; /* 初始位置在屏幕底部不可见 */
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  background-color: white;
+  border-radius: 20rpx 20rpx 0 0;
+  padding: 40rpx 0;
+  transition: bottom 0.3s ease;
+  z-index: 1001; /* 弹窗内容在遮罩层之上 */
+}
+.modal-content.show {
+  bottom: 0; /* 显示时从底部滑入 */
+}
+
+/* 功能按钮样式 */
+.function-btn {
+  padding: 30rpx 40rpx;
+  font-size: 32rpx;
+  text-align: left;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+.function-btn:last-child {
+  border-bottom: none;
+}
+
+.panel-item {
+  padding: 30rpx 40rpx;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.label {
+  flex: 1;
+  font-size: 34rpx;
+}
