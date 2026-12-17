@@ -50,13 +50,6 @@ Page({
     }
   },
 
-  // 自定义导航没有原生返回,给老人一个明显的返回入口
-  onBack() {
-    wx.navigateBack({
-      fail() { wx.switchTab({ url: '/pages/text/index' }); }
-    });
-  },
-
 // 获取横屏画布尺寸
 getCanvasSize() {
   const { width, height } = getLandscapeSize();

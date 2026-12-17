@@ -23,6 +23,4 @@
       <text>单指长按保存图片 | 双指缩放调整文字大小</text>
     </view>
   </view>
-
-  <view class="back-btn" bindtap="onBack">返回</view>
 </view>
